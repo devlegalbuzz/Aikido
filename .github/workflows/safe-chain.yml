@@ -1,0 +1,38 @@
+name: Aikido Safe Chain
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install safe-chain
+        run: |
+          curl -fsSL https://github.com/AikidoSec/safe-chain/releases/download/1.5.31/install-safe-chain.sh -o /tmp/install-safe-chain.sh
+          echo "ab26b19f236e475fcde7d0c5ece39d981061c46babd02a31eb20ad016c86fb0b  /tmp/install-safe-chain.sh" | sha256sum -c -
+          sh /tmp/install-safe-chain.sh --ci
+          rm /tmp/install-safe-chain.sh
+
+      - name: Check that safe-chain works
+        run: npm safe-chain-verify
+
+      - name: Check app packages
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            echo "No app code here yet, so there are no packages to check."
+          fi
